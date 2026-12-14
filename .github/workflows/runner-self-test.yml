@@ -1,0 +1,36 @@
+name: NNN Public Runner Self-Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "README.md"
+      - "runner/**"
+      - "tools/**"
+      - ".github/workflows/runner-self-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nnn-public-runner-self-test
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: CPU-only preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout public runner repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate runner scaffold
+        run: python tools/preflight.py
